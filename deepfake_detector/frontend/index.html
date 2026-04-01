@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepfake Image Detection System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Deepfake Image Detection</h1>
+            <p>Upload an image to detect if it's real or deepfake</p>
+        </div>
+
+        <div class="upload-section">
+            <form id="uploadForm">
+                <div class="upload-box">
+                    <input type="file" id="imageInput" accept="image/*" required>
+                    <label for="imageInput" class="upload-label">
+                        <span>📷 Click to select image or drag & drop</span>
+                    </label>
+                </div>
+
+                <div id="imagePreview" class="image-preview hidden">
+                    <img id="previewImg" alt="Preview">
+                    <button type="button" id="removeBtn" class="remove-btn">✕ Remove</button>
+                </div>
+
+                <button type="submit" id="submitBtn" class="submit-btn">Analyze Image</button>
+            </form>
+        </div>
+
+        <div id="loadingSpinner" class="spinner hidden"></div>
+
+        <div id="resultSection" class="result-section hidden">
+            <div id="resultBox" class="result-box">
+                <h2>Detection Result</h2>
+                <div class="result-content">
+                    <div id="resultLabel" class="result-label"></div>
+                    <div id="resultConfidence" class="result-confidence"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="errorSection" class="error-section hidden">
+            <div class="error-box">
+                <p id="errorMsg"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

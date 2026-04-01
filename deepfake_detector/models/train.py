@@ -14,10 +14,81 @@ EfficientNetB0 = keras.applications.EfficientNetB0
 
 from sklearn.metrics import classification_report, confusion_matrix
 import matplotlib.pyplot as plt
+import json
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+
+def save_training_history(history, history_path='training_history.json'):
+    """Save training history to JSON file for later visualization"""
+    try:
+        history_dict = {
+            'accuracy': history.history.get('accuracy', []),
+            'val_accuracy': history.history.get('val_accuracy', []),
+            'loss': history.history.get('loss', []),
+            'val_loss': history.history.get('val_loss', []),
+            'precision': history.history.get('precision', []),
+            'val_precision': history.history.get('val_precision', []),
+            'recall': history.history.get('recall', []),
+            'val_recall': history.history.get('val_recall', []),
+        }
+        
+        with open(history_path, 'w') as f:
+            json.dump(history_dict, f, indent=4)
+        
+        logger.info(f"Training history saved to: {history_path}")
+        return history_path
+    except Exception as e:
+        logger.warning(f"Could not save training history: {e}")
+        return None
+
+
+def plot_training_curves(history, save_path='training_curves.png'):
+    """
+    Plot and display training accuracy and loss curves
+    
+    Args:
+        history: Training history object from model.fit()
+        save_path: Path to save the figure
+    """
+    try:
+        fig, axes = plt.subplots(1, 2, figsize=(15, 5))
+        
+        # Plot Accuracy
+        epochs = range(1, len(history.history['accuracy']) + 1)
+        axes[0].plot(epochs, history.history['accuracy'], 'bo-', label='Training Accuracy', linewidth=2, markersize=6)
+        axes[0].plot(epochs, history.history['val_accuracy'], 'rs-', label='Validation Accuracy', linewidth=2, markersize=6)
+        axes[0].set_title('Model Accuracy', fontsize=14, fontweight='bold')
+        axes[0].set_xlabel('Epoch', fontsize=12)
+        axes[0].set_ylabel('Accuracy', fontsize=12)
+        axes[0].legend(fontsize=11)
+        axes[0].grid(True, alpha=0.3)
+        axes[0].set_ylim([0, 1.05])
+        
+        # Plot Loss
+        axes[1].plot(epochs, history.history['loss'], 'bo-', label='Training Loss', linewidth=2, markersize=6)
+        axes[1].plot(epochs, history.history['val_loss'], 'rs-', label='Validation Loss', linewidth=2, markersize=6)
+        axes[1].set_title('Model Loss', fontsize=14, fontweight='bold')
+        axes[1].set_xlabel('Epoch', fontsize=12)
+        axes[1].set_ylabel('Loss', fontsize=12)
+        axes[1].legend(fontsize=11)
+        axes[1].grid(True, alpha=0.3)
+        
+        plt.tight_layout()
+        
+        # Save figure
+        plt.savefig(save_path, dpi=150, bbox_inches='tight')
+        logger.info(f"Training curves saved to: {save_path}")
+        
+        # Display figure
+        plt.show()
+        
+        return fig
+    except Exception as e:
+        logger.error(f"Could not plot training curves: {e}")
+        return None
 
 # Enable mixed precision when a GPU is available to speed up training
 try:
@@ -386,8 +457,17 @@ class DeepfakeModelTrainer:
                 callbacks=callbacks
             )
             
+            # Plot training curves
+            logger.info("=" * 60)
+            logger.info("PLOTTING TRAINING CURVES")
+            logger.info("=" * 60)
+            plot_training_curves(history, save_path='training_curves.png')
+            save_training_history(history, history_path='training_history.json')
+            
             # Evaluate on test set
-            logger.info("Evaluating on test set...")
+            logger.info("=" * 60)
+            logger.info("EVALUATING ON TEST SET")
+            logger.info("=" * 60)
             test_loss, test_accuracy, test_precision, test_recall = self.model.evaluate(test_gen)
             
             logger.info(f"Test Accuracy: {test_accuracy:.4f}")
